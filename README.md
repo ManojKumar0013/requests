@@ -1,76 +1,49 @@
-# Requests
+# Requests · Python HTTP client
 
-[![Version](https://img.shields.io/pypi/v/requests.svg?maxAge=86400)](https://pypi.org/project/requests/)
-[![Supported Versions](https://img.shields.io/pypi/pyversions/requests.svg)](https://pypi.org/project/requests)
-[![Downloads](https://static.pepy.tech/badge/requests/month)](https://pepy.tech/project/requests)
-[![Contributors](https://img.shields.io/github/contributors/psf/requests.svg)](https://github.com/psf/requests/graphs/contributors)
-[![Documentation](https://readthedocs.org/projects/requests/badge/?version=latest)](https://requests.readthedocs.io)
+<img src="docs/_static/requests-sidebar.png" alt="Requests project logo" width="170">
 
-**Requests** is a simple, yet elegant, HTTP library.
+This repository is Manoj Kumar’s fork of **Requests**, the Python HTTP library maintained upstream by the Python Software Foundation and its contributors. Use it to read the implementation, run the tests or develop a contribution.
+
+[Upstream project](https://github.com/psf/requests) · [Official documentation](https://requests.readthedocs.io/) · [Package on PyPI](https://pypi.org/project/requests/)
+
+## Make a request
+
+With Python **3.10 or later**, install the published package using `python -m pip install requests`.
 
 ```python
->>> import requests
->>> r = requests.get('https://httpbin.org/basic-auth/user/pass', auth=('user', 'pass'))
->>> r.status_code
-200
->>> r.headers['content-type']
-'application/json; charset=utf8'
->>> r.encoding
-'utf-8'
->>> r.text
-'{"authenticated": true, ...'
->>> r.json()
-{'authenticated': True, ...}
+import requests
+
+response = requests.get(
+    "https://httpbin.org/get",
+    params={"project": "requests"},
+    timeout=10,
+)
+response.raise_for_status()
+print(response.json()["args"])
 ```
 
-Requests allows you to send HTTP/1.1 requests extremely easily. There’s no need to manually add query strings to your URLs, or to form-encode your `PUT` & `POST` data — but nowadays, just use the `json` method!
+The example sends a query parameter and prints the echoed JSON object. Use a timeout so a stalled connection does not leave the caller waiting indefinitely.
 
-Requests is one of the most downloaded Python packages today, pulling in around `300M downloads / week` — according to GitHub, Requests is currently [depended upon](https://github.com/psf/requests/network/dependents?package_id=UGFja2FnZS01NzA4OTExNg%3D%3D) by `4,000,000+` repositories.
+## Choose the right entry point
 
-## Installing Requests and Supported Versions
+![HTTP request flow through a session and transport adapter to a response](docs/images/guide.png)
 
-Requests is available on PyPI:
+| Need | Start with |
+| --- | --- |
+| One request with query parameters | `requests.get(url, params=..., timeout=...)` |
+| Send a JSON body | `requests.post(url, json=..., timeout=...)` |
+| Reuse cookies and connections | A `requests.Session()` context manager |
+| Download incrementally | `stream=True` and `response.iter_content()` |
 
-```console
-$ python -m pip install requests
+## Develop from this checkout
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pytest tests
 ```
 
-Requests officially supports Python 3.10+.
+The development requirements install the checkout in editable mode and include the test dependencies. The example activation command is for a POSIX shell. If Git rejects an old upstream commit timestamp during cloning, see [the upstream note](https://github.com/psf/requests/issues/2690).
 
-## Supported Features & Best–Practices
-
-Requests is ready for the demands of building robust and reliable HTTP–speaking applications, for the needs of today.
-
-- Keep-Alive & Connection Pooling
-- International Domains and URLs
-- Sessions with Cookie Persistence
-- Browser-style TLS/SSL Verification
-- Basic & Digest Authentication
-- Familiar `dict`–like Cookies
-- Automatic Content Decompression and Decoding
-- Multi-part File Uploads
-- SOCKS Proxy Support
-- Connection Timeouts
-- Streaming Downloads
-- Automatic honoring of `.netrc`
-- Chunked HTTP Requests
-
-## Cloning the repository
-
-When cloning the Requests repository, you may need to add the `-c
-fetch.fsck.badTimezone=ignore` flag to avoid an error about a bad commit timestamp (see
-[this issue](https://github.com/psf/requests/issues/2690) for more background):
-
-```shell
-git clone -c fetch.fsck.badTimezone=ignore https://github.com/psf/requests.git
-```
-
-You can also apply this setting to your global Git config:
-
-```shell
-git config --global fetch.fsck.badTimezone ignore
-```
-
----
-
-[![Kenneth Reitz](https://raw.githubusercontent.com/psf/requests/main/ext/kr.png)](https://kennethreitz.org) [![Python Software Foundation](https://raw.githubusercontent.com/psf/requests/main/ext/psf.png)](https://www.python.org/psf)
+[Public API](src/requests/api.py) · [Sessions](src/requests/sessions.py) · [Quickstart](docs/user/quickstart.rst) · [Advanced use](docs/user/advanced.rst) · [License](LICENSE) · [Notices](NOTICE)
